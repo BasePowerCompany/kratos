@@ -63,6 +63,9 @@ const (
 	RouteCallback             = RouteBase + "/callback/{provider}"
 	RouteCallbackGeneric      = RouteBase + "/callback"
 	RouteOrganizationCallback = RouteBase + "/organization/{organization}/callback/{provider}"
+
+	RouteSAMLBase     = "/self-service/methods/saml"
+	RouteSAMLCallback = RouteSAMLBase + "/callback/{provider}"
 )
 
 var (
@@ -205,6 +208,7 @@ func (s *Strategy) RegisterPublicRoutes(r *httprouterx.RouterPublic) {
 	wrappedHandleCallback := strategy.IsDisabled(s.d, s.ID().String(), s.HandleCallback)
 	r.GET(RouteCallback, wrappedHandleCallback)
 	r.GET(RouteCallbackGeneric, wrappedHandleCallback)
+	r.GET(RouteSAMLCallback, wrappedHandleCallback)
 
 	// Apple can use the POST request method when calling the callback
 	// Apple is the only (known) provider that sometimes does a form POST to the callback URL.
@@ -212,11 +216,13 @@ func (s *Strategy) RegisterPublicRoutes(r *httprouterx.RouterPublic) {
 	// But since the URL contains the `id` of the provider, we just allow all OIDC provider callbacks to bypass CSRF.
 	// This is fine, because all other providers seem to use GET, which is CSRF safe.
 	s.d.CSRFHandler().IgnoreGlob(RouteBase + "/callback/*")
+	s.d.CSRFHandler().IgnoreGlob(RouteSAMLBase + "/callback/*")
 
 	// When handler is called using POST method, the cookies are not attached to the request
 	// by the browser. So here we just redirect the request to the same location rewriting the
 	// form fields to query params. This second GET request should have the cookies attached.
 	r.POST(RouteCallback, s.redirectToGET)
+	r.POST(RouteSAMLCallback, s.redirectToGET)
 }
 
 func (s *Strategy) RegisterAdminRoutes(*httprouterx.RouterAdmin) {}
