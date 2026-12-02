@@ -70,3 +70,25 @@ func TestSAMLCallbackRouteRegistered(t *testing.T) {
 		assert.Contains(t, location, "state=xyz")
 	})
 }
+
+func TestJacksonProviderConfigSchemaValid(t *testing.T) {
+	conf, _ := pkg.NewVeryFastRegistryWithoutDB(t)
+	err := conf.Set(context.Background(), config.ViperKeySelfServiceStrategyConfig+".oidc.config.providers", []map[string]any{
+		{
+			"id":                      "duke-saml",
+			"provider":                "jackson",
+			"label":                   "Duke SAML",
+			"client_id":               "client-id-123",
+			"client_secret":           "client-secret-456",
+			"issuer_url":              "https://iam.eks.devbaseapis.net",
+			"auth_url":                "https://iam.eks.devbaseapis.net/api/oauth/authorize",
+			"token_url":               "http://polis.iam.svc.cluster.local:5225/api/oauth/token",
+			"pkce":                    "force",
+			"scope":                   []string{"openid", "email", "profile"},
+			"mapper_url":              "base64://e30=",
+			"account_linking_mode":    "automatic",
+			"account_linking_domains": []string{"example.com"},
+		},
+	})
+	require.NoError(t, err)
+}

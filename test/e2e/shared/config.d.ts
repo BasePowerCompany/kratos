@@ -265,6 +265,7 @@ export type Provider =
   | "linkedin_v2"
   | "lark"
   | "x"
+  | "jackson"
   | "fedcm-test"
   | "uaepass"
 export type OptionalStringWhichWillBeUsedWhenGeneratingLabelsForUIButtons =
